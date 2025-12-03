@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🕺 TikTok Video Downloader</h1>
+        <p>Masukkan URL video TikTok, lalu klik download. Mudah kan?</p>
+        
+        <form id="downloadForm">
+            <input type="url" id="urlInput" placeholder="https://www.tiktok.com/@user/video/123456..." required>
+            <button type="submit">Download Video</button>
+        </form>
+        
+        <div id="status" class="status hidden">
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+            <p id="message"></p>
+        </div>
+        
+        <div id="result" class="result hidden"></div>
+    </div>
+
+    <script>
+        document.getElementById('downloadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('urlInput').value;
+            const status = document.getElementById('status');
+            const message = document.getElementById('message');
+            const progress = document.querySelector('.progress');
+            const result = document.getElementById('result');
+            
+            status.classList.remove('hidden');
+            message.textContent = 'Sedang mendownload...';
+            progress.style.width = '0%';
+            
+            try {
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ url })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    message.textContent = `Sukses! Judul: ${data.title}`;
+                    progress.style.width = '100%';
+                    result.innerHTML = `<a href="${data.download_url}" class="download-btn" download>📥 Unduh Video Sekarang</a>`;
+                } else {
+                    message.textContent = `Error: ${data.error}`;
+                    progress.style.width = '0%';
+                }
+            } catch (error) {
+                message.textContent = 'Error koneksi, coba lagi.';
+                progress.style.width = '0%';
+            }
+            
+            result.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
